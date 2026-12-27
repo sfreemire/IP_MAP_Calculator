@@ -1436,6 +1436,7 @@ while True:
                      goodstring = False
             if goodstring:
                if param_ls == last_params:
+                  window['-STRING_IN-'].update(values['-BMR_STRING_DSPLY-'])
                   window['-PARAM_MESSAGES-'].update('No change') # ---->> Add "only name changed" scenario???
                else:
                   valid = validate(param_ls)
@@ -1533,8 +1534,22 @@ while True:
    #-------------------------------------------------------------#
    if event == '-SAVE-' and last_params:
       rule = values["-BMR_STRING_DSPLY-"]
-      name = rule.split('|')
-      name = name[0]
+      # Failed edits leave the previous calculation on display.
+      params = [values[p] for p in pframe_ls]
+      sliders = [values['-V6PFX_LEN_SLDR-'], values['-V4PFX_LEN_SLDR-'],
+                 values['-EA_LEN_SLDR-'], values['-PSID_OFST_SLDR-']]
+      if params != last_params or values['-STRING_IN-'] != rule:
+         window['-PARAM_MESSAGES-'].update('Enter the edited rule before saving')
+         continue
+      if sliders != [last_params[i] for i in (2, 4, 5, 6)]:
+         window['-PD_MESSAGES-'].update('Correct the sliders before saving')
+         continue
+      name = params[0]
+      if not name or '|' in name:
+         window['-PARAM_MESSAGES-'].update('Enter a valid rule name')
+         continue
+      if validate(params) != 'pass':
+         continue
 
       if name in values["-MLINE_SAVED-"]:
          window['-PARAM_MESSAGES-'].update('Duplicate Rule Name')
